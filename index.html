@@ -46,16 +46,17 @@
   --dis-bg:#44527F; --dis-fg:#F2F4FA; --dis-line:#6A77A3;
   --seg-on:#44527F; --seg-on-fg:#FFFFFF;
 }
-[data-tema=laliga]{
-  --bg:#17171B; --ink:#F5F5F7; --muted:#A1A1AA; --ph:#6B6B75;
-  --card:#222228; --cink:#F5F5F7; --cmuted:#A1A1AA; --line:#34343C; --inp:#17171B;
-  --track:#101013; --act-bg:#D63B45; --act-fg:#FFFFFF; --focus:#FF6B73;
-  --tab-bg:#101013; --tab-ink:#A1A1AA; --tab-on:#FF6B73; --tab-ico:#FF6B73; --tab-line:#26262C;
-  --bad:#FF8A80; --cbad:#FF8A80; --dbg:#C9323C; --good:#5FD08F;
-  --fill:#D63B45; --bar2:#34343C; --cbar:#6E6E7A;
-  --toast-bg:#2E2E36; --toast-fg:#F5F5F7;
-  --dis-bg:#34343C; --dis-fg:#C9C9D1; --dis-line:#4A4A54;
-  --seg-on:#3A3A44; --seg-on-fg:#F5F5F7;
+/* empresa: gris pizarra y blanco con un acento verde-azulado apagado (neutral, sin marca) */
+[data-tema=empresa]{
+  --bg:#2F3A44; --ink:#F5F7F8; --muted:#BCC6CE; --ph:#8D99A3;
+  --card:#FFFFFF; --cink:#26303A; --cmuted:#54606B; --line:#DDE3E8; --inp:#F1F4F6;
+  --track:#232C34; --act-bg:#86B3B5; --act-fg:#1F2A31; --focus:#9CC7C9;
+  --tab-bg:#232C34; --tab-ink:#D0D8DE; --tab-on:#9CC7C9; --tab-ico:#9CC7C9; --tab-line:#3A4753;
+  --bad:#FF9C8A; --cbad:#B3361A; --dbg:#A8321A; --good:#6FD39C;
+  --fill:#2F3A44; --bar2:#E3E8EC; --cbar:#7F8C97;
+  --toast-bg:#FFFFFF; --toast-fg:#26303A;
+  --dis-bg:#46535F; --dis-fg:#F0F3F5; --dis-line:#6B7A87;
+  --seg-on:#4A5865; --seg-on-fg:#FFFFFF;
 }
 :root{
   --sans:"Open Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -129,6 +130,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .seg{display:flex;flex-wrap:wrap;background:var(--track);border-radius:var(--r-l);padding:var(--hair);gap:var(--hair)}
 .seg button{flex:1 1 0;min-height:2.75rem;border-radius:var(--r-m);font-weight:600;font-size:var(--t-sm);line-height:var(--l-sm);color:var(--muted);padding:0 var(--s2);min-width:max-content}
 .seg button.on{background:var(--act-bg);color:var(--act-fg)}
+.seg button.amb-e{flex:1 1 0;min-width:3rem;max-width:8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* nombre largo: se corta con puntos suspensivos y el selector no cambia de filas */
 .card .seg{background:var(--inp)} .card .seg button{color:var(--cmuted)} .card .seg button.on{color:var(--act-fg)}
 /* jerarquía: los selectores de Registrar y el de periodo del Resumen son discretos (ficha clara sobre la pista);
    el color de acento queda para la categoría elegida y para Guardar */
@@ -259,6 +261,9 @@ svg g[data-ym]{outline:none} svg g[data-ym]:focus-visible rect{stroke:var(--focu
 #sheet .gt:first-of-type{margin-top:var(--s4)}
 #sheet .gbox .bkrow{margin:0;padding:var(--s3) 0;border-top:1px solid var(--line)}
 #sheet .gbox .bkrow:first-child{border-top:0}
+#sheet .emprow{padding:var(--s2) 0 var(--s3);border-top:1px solid var(--line)}
+#sheet .emprow label{margin-top:0}
+#sheet .emprow .err{margin-top:var(--s2)}
 #sheet .risk-box{margin-top:var(--s2);padding:var(--s4);border-radius:var(--r-l);border:1.5px solid var(--cbad)}
 #sheet .risk-box p{margin:0 0 var(--s3)}
 .secondary.risk{width:100%;min-height:2.75rem;background:transparent;border-color:var(--cbad);color:var(--cbad)}
@@ -438,16 +443,36 @@ const ahorroRowHtml=()=>{if(!ahorroOk()) return ''; const a=ahorroActual(ahorros
 const presRowHtml=()=>{if(!presupuestoOk()) return ''; const n=topes().length; return `<div class="bkrow"><span>${n?`Presupuestos: ${n} ${n>1?'topes':'tope'}`:'Presupuestos: sin topes'}</span><button class="chip" id="sPr" type="button">Editar topes</button></div>`};
 const bkRowHtml=()=>{const hoy=ultimaCopia()===todayStr(); return `<div class="bkrow"><span id="bkLine">Última copia del Sheet: ${fechaLarga(ultimaCopia())}</span><button class="chip" id="sBk"${hoy?' disabled':''}>${hoy?'Hecha hoy':'Ya la hice hoy'}</button></div>`};
 
+const AMB_E='LaLiga';   // valor guardado en la hoja: no cambiar (el nombre que se ve es solo una etiqueta, ver etiqueta())
 const DEFAULT_CATS=[
  ...['Renta','Supermercado','Salidas','Transporte','Teléfono/Internet','Suscripciones','Viajes y Ocio','Salud y Cuidado','Ropa','Hogar','Regalos','Comidas de trabajo','Otros'].map(n=>({nombre:n,tipo:'Gasto',ambito:'Personal'})),
  ...['Impuestos','Cuota autónomo','Gestoría','Software y herramientas','Otros'].map(n=>({nombre:n,tipo:'Gasto',ambito:'Sporture'})),
- {nombre:'Freelance',tipo:'Ingreso',ambito:'Personal'},{nombre:'Otros',tipo:'Ingreso',ambito:'Personal'},{nombre:'Sporture',tipo:'Ingreso',ambito:'Sporture'},{nombre:'LaLiga',tipo:'Ingreso',ambito:'LaLiga'}];
+ {nombre:'Freelance',tipo:'Ingreso',ambito:'Personal'},{nombre:'Otros',tipo:'Ingreso',ambito:'Personal'},{nombre:'Sporture',tipo:'Ingreso',ambito:'Sporture'},{nombre:AMB_E,tipo:'Ingreso',ambito:AMB_E}];
 
-// Si el Sheet no trae categorías de gasto de LaLiga, se usan estas (ya existentes en otros ámbitos).
-const LALIGA_GASTO=['Comidas de trabajo','Transporte','Viajes y Ocio','Otros'];
+// Si el Sheet no trae categorías de gasto del ámbito de empresa, se usan estas (ya existentes en otros ámbitos).
+const EMP_GASTO=['Comidas de trabajo','Transporte','Viajes y Ocio','Otros'];
 
 let cfg=LS.get('cfg',null);
 let db=LS.get('db',{movimientos:[],categorias:[],personas:[],deuda:[]});
+/* ---------- ámbito de empresa (opcional): interruptor y nombre visibles, valor interno fijo ---------- */
+const EMP_MAX=24, EMP_DEF='Empresa';
+const nombreEmpOk=n=>n.length>=1&&n.length<=EMP_MAX&&!['personal','sporture','todo'].includes(norm(n));
+const limpiaNombre=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
+const normEmp=o=>{const n=limpiaNombre(o&&o.n).slice(0,EMP_MAX).trim(); return {on:!!(o&&o.on===true), n:nombreEmpOk(n)?n:EMP_DEF}};
+let emp=normEmp(LS.get('emp',null));
+const etiqueta=a=>a===AMB_E?emp.n:a;                        // todo texto visible pasa por aquí: solo el valor exacto del ámbito cambia
+const hayEmp=()=>(db.movimientos||[]).some(m=>m&&m.ambito===AMB_E);
+const empresaVisible=()=>emp.on||hayEmp();                  // Resumen e Historial: nada desaparece si hay datos
+const ambitosReg=()=>['Personal','Sporture',...(emp.on||(st.editId&&st.ambito===AMB_E)?[AMB_E]:[])];   // Registrar: solo con el interruptor (o al editar uno antiguo)
+const noCuentan=()=>'Sporture'+(empresaVisible()?', '+emp.n:'');
+const ambBtn=(a,sel,extra='')=>`<button data-v="${esc(a)}" class="${a===AMB_E?'amb-e ':''}${sel?'on':''}" aria-pressed="${sel}"${a===AMB_E?` title="${esc(emp.n)}"`:''}>${esc(etiqueta(a))}</button>`;
+const empRowHtml=()=>`<div class="bkrow"><span id="empLine">Mostrar ámbito de empresa</span><button class="chip${emp.on?' on':''}" id="empOn" type="button" role="switch" aria-checked="${emp.on}">${emp.on?'Activado':'Desactivado'}</button></div>
+<div class="emprow"><label for="empN">Nombre visible (máximo ${EMP_MAX} letras)</label><input id="empN" maxlength="${EMP_MAX}" autocomplete="off" autocapitalize="sentences" value="${esc(emp.n)}"><div id="empErr" class="err" hidden></div></div>`;
+function empCambio(){   // tras tocar el interruptor o el nombre: si el ámbito activo deja de estar disponible se vuelve a Personal, y se repinta todo
+  if(!emp.on&&!st.editId&&st.ambito===AMB_E){st.ambito='Personal';st.cat=null;st.catAuto=false}
+  if(sum.scope===AMB_E&&!empresaVisible()) sum.scope='Personal';
+  renderAll(); applyTheme();
+}
 let queue=LS.get('queue',[]), delQ=LS.get('delq',[]);
 let dq=LS.get('dq',[]), ddq=LS.get('ddq',[]);   // pagos de la deuda por enviar / por borrar (cola aparte de los movimientos)
 let aq=LS.get('aq',[]), adq=LS.get('adq',[]);   // fotos del ahorro por enviar / por borrar (otra cola aparte)
@@ -693,7 +718,7 @@ function personaMatchers(){
 }
 
 /* ---------- tema por ámbito ---------- */
-const TEMAS={Personal:'personal',Sporture:'sporture',LaLiga:'laliga'}, TEMA_BG={personal:'#F4F5F2',sporture:'#283764',laliga:'#17171B'};
+const TEMAS={Personal:'personal',Sporture:'sporture',[AMB_E]:'empresa'}, TEMA_BG={personal:'#F4F5F2',sporture:'#283764',empresa:'#2F3A44'};
 function applyTheme(){
   const on=($('.view.on')||{}).id; let amb='Personal';
   if(on==='v-add') amb=st.ambito; else if(on==='v-sum'&&sum.scope!=='Todo') amb=sum.scope;   // Historial, Ajustes y "Todo": Personal
@@ -715,25 +740,25 @@ function renderAmount(){
 }
 function renderAdd(){
   $$('#tipoSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.v===st.tipo); b.setAttribute('aria-pressed',b.dataset.v===st.tipo)});
-  const ambs=['Personal','Sporture','LaLiga'];
+  const ambs=ambitosReg();
   if(!ambs.includes(st.ambito)) st.ambito='Personal';
-  $('#ambSeg').innerHTML=ambs.map(a=>`<button data-v="${a}" class="${a===st.ambito?'on':''}" aria-pressed="${a===st.ambito}">${a}</button>`).join('');
+  $('#ambSeg').innerHTML=ambs.map(a=>ambBtn(a,a===st.ambito)).join('');
   // categorías
   const pick=src=>src.filter(c=>c.tipo===st.tipo&&c.ambito===st.ambito).map(c=>c.nombre);
   let list=pick(cats());
   if(!list.length) list=pick(DEFAULT_CATS);                                         // nunca sin categorías
-  if(!list.length&&st.tipo==='Gasto'&&st.ambito==='LaLiga') list=[...LALIGA_GASTO];
+  if(!list.length&&st.tipo==='Gasto'&&st.ambito===AMB_E) list=[...EMP_GASTO];
   const freq=recentCounts('cat',st.tipo,st.ambito);
   const order=list.map((n,i)=>[n,i]).sort((a,b)=>(freq[b[0]]||0)-(freq[a[0]]||0)||a[1]-b[1]).map(x=>x[0]);
   if(st.cat&&!order.includes(st.cat)) st.cat=null;
-  $('#cats').innerHTML=order.map(n=>`<button class="chip ${n===st.cat?'on':''}" data-cat="${esc(n)}" aria-pressed="${n===st.cat}">${esc(n)}${n===st.cat&&st.catAuto?' · sugerida':''}</button>`).join('');
+  $('#cats').innerHTML=order.map(n=>`<button class="chip ${n===st.cat?'on':''}" data-cat="${esc(n)}" aria-pressed="${n===st.cat}">${esc(etiqueta(n))}${n===st.cat&&st.catAuto?' · sugerida':''}</button>`).join('');
   // personas
   const pf=recentCounts('personas',null,null,180);
   const names=[...new Set([...db.personas.map(p=>p.nombre),...st.extraPeople,...st.people])];
   names.sort((a,b)=>(pf[b]||0)-(pf[a]||0)||a.localeCompare(b,'es'));   // más usada primero; empate: alfabético
   $('#peopleBox').hidden=st.ambito!=='Personal';                          // "Con quién" solo en Personal
-  // "Reembolso": solo gastos de LaLiga y solo si el script lo entiende. Al salir de ahí la marca se borra (al editar se conserva hasta guardar).
-  const verR=reembOk()&&st.ambito==='LaLiga'&&st.tipo==='Gasto';
+  // "Reembolso": solo gastos del ámbito de empresa y solo si el script lo entiende. Al salir de ahí la marca se borra (al editar se conserva hasta guardar).
+  const verR=reembOk()&&st.ambito===AMB_E&&st.tipo==='Gasto';
   if(!verR&&!st.editId) st.reemb='';
   $('#reembBox').hidden=!verR;
   const opcR=['Personal','A reembolsar',...(st.editId&&(st.reembOrig==='A reembolsar'||st.reembOrig==='Reembolsado')?['Reembolsado']:[])];
@@ -809,14 +834,14 @@ function marcarReembolsado(m){
 function save(){
   const monto=Math.round(amtNum()*100)/100; if(!(monto>0)||!st.cat) return;
   $('#desc').blur();
-  const item={id:uid(),fecha:st.fecha,tipo:st.tipo,monto,descripcion:st.desc.trim()||st.cat,categoria:st.cat,ambito:st.ambito,personas:(st.ambito==='Personal'||st.editId)?[...st.people].join(', '):'',fecha_aprox:'No',nota:''};
-  if(st.ambito==='LaLiga'&&st.tipo==='Gasto'&&st.reemb) item.reembolso=st.reemb;   // sin marca no se envía el campo
+  const item={id:uid(),fecha:st.fecha,tipo:st.tipo,monto,descripcion:st.desc.trim()||etiqueta(st.cat),categoria:st.cat,ambito:st.ambito,personas:(st.ambito==='Personal'||st.editId)?[...st.people].join(', '):'',fecha_aprox:'No',nota:''};
+  if(st.ambito===AMB_E&&st.tipo==='Gasto'&&st.reemb) item.reembolso=st.reemb;   // sin marca no se envía el campo
   for(const n of st.extraPeople) if(st.people.has(n)&&!db.personas.some(p=>p.nombre===n)) db.personas.push({nombre:n,alias:''});
   const editing=st.editId; if(editing) removeMov(editing);
   let av=null; if(!editing){ try{ av=avisoCalc(db.movimientos,item,topes(),todayStr()) }catch{} }   // se calcula aquí, con lo que había ANTES de este gasto: ni reintentos ni sincronizaciones lo repiten
   db.movimientos.push(item); queue.push(item); idx=null; persist();
-  if(editing){toast(`Cambios guardados · ${eur(monto)} en ${st.cat}`); resetForm(); tab('his'); sync(); return}
-  toast(`Guardado · ${eur(monto)} en ${st.cat}`,()=>removeMov(item.id),av?{extra:av.texto}:undefined);
+  if(editing){toast(`Cambios guardados · ${eur(monto)} en ${etiqueta(st.cat)}`); resetForm(); tab('his'); sync(); return}
+  toast(`Guardado · ${eur(monto)} en ${etiqueta(st.cat)}`,()=>removeMov(item.id),av?{extra:av.texto}:undefined);
   resetForm(); renderPill(); sync();
 }
 
@@ -865,7 +890,7 @@ function resumenCalc(movs,o){
   const periodMovs=gm.filter(enPer);
   const gasto=sumBy(periodMovs,m=>m.monto);
   const ingresos=sumBy(movs.filter(m=>m.tipo==='Ingreso'&&enAmb(m)&&enPer(m)),m=>m.monto);
-  const pend=(o.scope==='LaLiga'||o.scope==='Todo')?movs.filter(m=>m.tipo==='Gasto'&&m.ambito==='LaLiga'&&m.reembolso==='A reembolsar'):[];
+  const pend=(o.scope===AMB_E||o.scope==='Todo')?movs.filter(m=>m.tipo==='Gasto'&&m.ambito===AMB_E&&m.reembolso==='A reembolsar'):[];
   return {gm,periodMovs,gasto,ingresos,balance:r2(ingresos-gasto),pend,pendT:sumBy(pend,m=>m.monto),
     cmp:o.period==='mes'?cmpIgualDia(gm,o.ym,o.hoy):null};
 }
@@ -891,7 +916,7 @@ function deudaCalc(rows){
 const FIJAS_NOMBRES=['Renta','Teléfono/Internet','Suscripciones','Cuota autónomo','Gestoría'];
 const FIJAS=FIJAS_NOMBRES.map(norm);
 const esFija=c=>FIJAS.includes(norm(c));
-const reembolsable=m=>m.ambito==='LaLiga'&&(m.reembolso==='A reembolsar'||m.reembolso==='Reembolsado');   // el dinero vuelve: no es gasto del margen
+const reembolsable=m=>m.ambito===AMB_E&&(m.reembolso==='A reembolsar'||m.reembolso==='Reembolsado');   // el dinero vuelve: no es gasto del margen
 const MIN_GASTOS=5, MIN_DIAS=3, VENTANA=6, MIN_TIPICO=3, MIN_BALANCE=2, AHORRO_VIEJO=60;
 const COLCHON_BAJO=3, COLCHON_HOLGADO=6;   // meses: menos de 3 = bajo; de 3 a 6 = correcto; más de 6 = holgado
 const etiquetaColchon=m=>m<COLCHON_BAJO?'colchón bajo':m<=COLCHON_HOLGADO?'colchón correcto':'colchón holgado';
@@ -907,8 +932,8 @@ function ahorroActual(rows,hoy){   // la foto más reciente que no sea futura; a
   return best;
 }
 function margenCalc(movs,ahorroRows,hoy,deudaRows){
-  const cur=hoy.slice(0,7), por={}, AMBITOS=['Personal','Sporture','LaLiga'];
-  const nuevoMes=()=>({gasto:0,fijo:0,ingreso:0,n:0,dias:new Set(),amb:{},cat:{Personal:new Map(),Sporture:new Map(),LaLiga:new Map()}});   // cat: gasto por categoría y ámbito (Map: el nombre de una categoría no puede chocar con nada)
+  const cur=hoy.slice(0,7), por={}, AMBITOS=['Personal','Sporture',AMB_E];
+  const nuevoMes=()=>({gasto:0,fijo:0,ingreso:0,n:0,dias:new Set(),amb:{},cat:{Personal:new Map(),Sporture:new Map(),[AMB_E]:new Map()}});   // cat: gasto por categoría y ámbito (Map: el nombre de una categoría no puede chocar con nada)
   for(const m of movs||[]){
     const ym=String(m.fecha||'').slice(0,7); if(!/^\d{4}-\d{2}$/.test(ym)||ym>=cur) continue;   // solo meses completos ya pasados
     const mo=Number(m.monto); if(!isFinite(mo)) continue;
@@ -928,7 +953,7 @@ function margenCalc(movs,ahorroRows,hoy,deudaRows){
   const conIng=ventana.filter(s=>s.ingreso>0).length;
   const ingresoMedio=tipico!=null&&conIng>=2?r2(ventana.reduce((a,s)=>a+s.ingreso,0)/nV):null;
   const margen=ingresoMedio==null?null:r2(ingresoMedio-tipico);
-  const porAmbito=tipico==null?null:['Personal','Sporture','LaLiga'].map(n=>({ambito:n,
+  const porAmbito=tipico==null?null:['Personal','Sporture',AMB_E].map(n=>({ambito:n,
     gasto:r2(ventana.reduce((a,s)=>a+((s.amb[n]||{}).gasto||0),0)/nV), ingreso:r2(ventana.reduce((a,s)=>a+((s.amb[n]||{}).ingreso||0),0)/nV)}));
   const win=(a,b)=>{const o=[]; for(let k=a;k<=b;k++){const ym=ymAdd(cur,-k), s=get(ym); o.push({ym,valido:valido(s),balance:r2(s.ingreso-s.gasto)})} return o};
   const rec=win(1,3), vr=rec.filter(x=>x.valido), va=win(4,6).filter(x=>x.valido);
@@ -941,7 +966,7 @@ function margenCalc(movs,ahorroRows,hoy,deudaRows){
   // Ayudas de los padres (informativo): solo las «Recibido» fechadas en los mismos meses válidos del balance; el saldo inicial no cuenta
   const mesesB=new Set(vr.map(x=>x.ym)), ayudas=balance3?r2((deudaRows||[]).reduce((a,d)=>String(d.tipo||'').trim().toLowerCase()==='recibido'&&mesesB.has(String(d.fecha||'').slice(0,7))&&!/saldo inicial/.test(norm(d.nota))&&Number(d.monto_eur)>0?a+Number(d.monto_eur):a,0)):0;
   const A=ahorroActual(ahorroRows,hoy), colchon=A&&tipico>0?Math.round(A.monto/tipico*10)/10:null;
-  const pend=(movs||[]).filter(m=>m.tipo==='Gasto'&&m.ambito==='LaLiga'&&m.reembolso==='A reembolsar');
+  const pend=(movs||[]).filter(m=>m.tipo==='Gasto'&&m.ambito===AMB_E&&m.reembolso==='A reembolsar');
   // Por ámbito, cada categoría con su total en los meses válidos y su promedio mensual (los meses sin gasto cuentan 0: se divide entre todos los meses válidos)
   const catPorAmbito={};
   for(const n of AMBITOS){
@@ -1060,10 +1085,10 @@ function margenSec(M){
     const viejo=M.diasAhorro>AHORRO_VIEJO;
     rows.push(mr('Meses de colchón',M.colchon!=null?nMeses(M.colchon):'Faltan datos',[M.colchon!=null?(M.colchon<COLCHON_BAJO?`Colchón bajo: menos de ${COLCHON_BAJO} meses.`:M.colchon<=COLCHON_HOLGADO?`Colchón correcto: entre ${COLCHON_BAJO} y ${COLCHON_HOLGADO} meses.`:`Colchón holgado: más de ${COLCHON_HOLGADO} meses.`):'',`Ahorro de ${eur0(A.monto)} (foto del ${fechaCorta(A.fecha)})`,M.colchon==null?'Necesito el gasto típico para calcularlo.':'',viejo?'Esa foto tiene más de 60 días: conviene actualizarla.':''],'',viejo&&hayAh?'<button type="button" class="secondary mbtn" id="btnAhorro">Actualizar ahorro</button>':''));
   } else rows.push(mr('Meses de colchón','Sin ahorro registrado',['Anota tu ahorro actual para saber cuántos meses aguantarías.',hayAh?'':'Para registrarlo hace falta sincronizar con el script actualizado.'],'',hayAh?'<button type="button" class="secondary mbtn" id="btnAhorro">Registrar ahorro</button>':''));
-  if(M.porCobrar.n) rows.push(mr('Por cobrar de LaLiga',eur0(M.porCobrar.total),[`${M.porCobrar.n} gasto${M.porCobrar.n>1?'s':''} pendiente${M.porCobrar.n>1?'s':''} de reembolso · no cuenta${M.porCobrar.n>1?'n':''} en el margen`]));
-  const amb=M.porAmbito?`<h3 class="ph">Qué aporta cada ámbito</h3><div class="mrows">${M.porAmbito.map(a=>mr(a.ambito,`${eur0(a.gasto)} de gasto`,[`${eur0(a.ingreso)} de ingresos al mes (media)`])).join('')}</div><p class="note">Cada ámbito usa su media mensual; el gasto típico usa la mediana, por eso no suman igual.</p>`:'';
-  const body=`<p class="sub">Personal, Sporture y LaLiga juntos · meses completos, sin contar el actual</p><div class="mrows">${rows.join('')}</div>${amb}
-    <p class="note">Este margen no incluye los reembolsos de LaLiga, por eso puede diferir del Balance de arriba.</p>
+  if(M.porCobrar.n) rows.push(mr(`Por cobrar de ${emp.n}`,eur0(M.porCobrar.total),[`${M.porCobrar.n} gasto${M.porCobrar.n>1?'s':''} pendiente${M.porCobrar.n>1?'s':''} de reembolso · no cuenta${M.porCobrar.n>1?'n':''} en el margen`]));
+  const amb=M.porAmbito?`<h3 class="ph">Qué aporta cada ámbito</h3><div class="mrows">${M.porAmbito.filter(a=>a.ambito!==AMB_E||empresaVisible()).map(a=>mr(etiqueta(a.ambito),`${eur0(a.gasto)} de gasto`,[`${eur0(a.ingreso)} de ingresos al mes (media)`])).join('')}</div><p class="note">Cada ámbito usa su media mensual; el gasto típico usa la mediana, por eso no suman igual.</p>`:'';
+  const body=`<p class="sub">${empresaVisible()?`Personal, Sporture y ${esc(emp.n)} juntos`:'Personal y Sporture juntos'} · meses completos, sin contar el actual</p><div class="mrows">${rows.join('')}</div>${amb}
+    <p class="note">Este margen no incluye los reembolsos${empresaVisible()?' de '+esc(emp.n):''}, por eso puede diferir del Balance de arriba.</p>
     <button type="button" class="secondary mbtn" id="btnSim">¿Y si…?</button>`;
   return secHtml('margen','Tu margen',sum,body);
 }
@@ -1101,7 +1126,7 @@ function abrirSim(M){
 }
 /* ---------- copiar resumen: texto plano para pegar en un chat. Todo sale de los datos del móvil; no se guarda ni se envía nada ---------- */
 function gastoMesAmbito(movs,hoy){   // gasto de cada ámbito en el mes en curso, hasta hoy y sin reembolsos
-  const ym=hoy.slice(0,7), o={Personal:0,Sporture:0,LaLiga:0};
+  const ym=hoy.slice(0,7), o={Personal:0,Sporture:0,[AMB_E]:0};
   for(const m of movs||[]){
     if(!m||m.tipo!=='Gasto'||!(m.ambito in o)||reembolsable(m)) continue;
     const f=String(m.fecha||'').slice(0,10), mo=Number(m.monto);
@@ -1113,7 +1138,7 @@ function gastoMesAmbito(movs,hoy){   // gasto de cada ámbito en el mes en curso
 function resumenTexto({hoy,M,D,P,mes}){
   const sp=s=>String(s).replace(/[  ]/g,' '), E=n=>sp(eurN(n)), SG=n=>sp(sgn(n)), mT=ym=>`${MES[+ym.slice(5)-1]} ${ym.slice(0,4)}`;
   const plural=(n,u,p)=>`${n} ${n===1?u:p}`, L=[], pers=(M.catPorAmbito.Personal||[]);
-  L.push(`RESUMEN DE GASTOS E INGRESOS · ${fechaLarga(hoy)}`,'Importes en euros. No cuentan los reembolsos de LaLiga ni los pagos de la deuda. Solo meses completos, sin el mes en curso.');
+  L.push(`RESUMEN DE GASTOS E INGRESOS · ${fechaLarga(hoy)}`,`Importes en euros. No cuentan los reembolsos${empresaVisible()?' de '+emp.n:''} ni los pagos de la deuda. Solo meses completos, sin el mes en curso.`);
   L.push('','MESES USADOS');
   L.push(M.nV?`Válidos (${M.nV}): ${M.usados.slice().reverse().map(mT).join(', ')}.`:'Ninguno todavía.');
   if(M.excluidos.length) L.push(`Excluidos por pocos datos (${M.excluidos.length}): ${M.excluidos.slice().reverse().map(x=>`${mT(x.ym)} (${plural(x.n,'gasto','gastos')} en ${plural(x.dias,'día','días')})`).join(', ')}.`);
@@ -1127,7 +1152,7 @@ function resumenTexto({hoy,M,D,P,mes}){
   else if(!pers.length) L.push('Sin gastos Personal en esos meses.');
   else {
     for(const c of pers) L.push(`- ${c.cat}: ${E(c.prom)} (con gasto en ${c.meses} de ${M.nV} meses)`);
-    L.push(`Suma de promedios: ${E(r2(pers.reduce((a,c)=>a+c.prom,0)))}`,'Los meses sin gasto cuentan como 0. Esta suma no coincide con el gasto típico: aquí se promedia cada categoría solo de Personal, y el gasto típico es la mediana del total de cada mes e incluye Sporture y LaLiga.');
+    L.push(`Suma de promedios: ${E(r2(pers.reduce((a,c)=>a+c.prom,0)))}`,'Los meses sin gasto cuentan como 0. Esta suma no coincide con el gasto típico: aquí se promedia cada categoría solo de Personal, y el gasto típico es la mediana del total de cada mes e incluye Sporture'+(empresaVisible()?' y '+emp.n:'')+'.');
   }
   L.push('','INGRESOS Y BALANCE');
   L.push(M.ingresoMedio!=null?`Ingreso medio: ${E(M.ingresoMedio)} al mes (de ${E(M.ingMin)} a ${E(M.ingMax)})`:'Ingreso medio: sin datos suficientes (necesito ingresos en al menos 2 meses válidos).');
@@ -1149,9 +1174,9 @@ function resumenTexto({hoy,M,D,P,mes}){
   if(P.length) for(const p of P.slice().sort((a,b)=>b.pct-a.pct)) L.push(`- ${p.categoria}: ${E(p.gasto/100)} de ${E(p.tope/100)} (${p.pct} %)${p.pasado?' · pasado del tope':''}`);
   else L.push('Sin topes definidos.');
   L.push('','ÁMBITOS (promedio mensual de los meses válidos · gastado este mes)');
-  for(const n of ['Personal','Sporture','LaLiga']){
+  for(const n of ['Personal','Sporture',...(empresaVisible()?[AMB_E]:[])]){
     const a=M.porAmbito&&M.porAmbito.find(x=>x.ambito===n);
-    L.push(`- ${n}: ${a?`gasto ${E(a.gasto)}, ingresos ${E(a.ingreso)} al mes`:'media sin datos suficientes'} · este mes gastado ${E(mes[n])}`);
+    L.push(`- ${etiqueta(n)}: ${a?`gasto ${E(a.gasto)}, ingresos ${E(a.ingreso)} al mes`:'media sin datos suficientes'} · este mes gastado ${E(mes[n])}`);
   }
   // calidad de datos
   const av=[];
@@ -1240,7 +1265,7 @@ function borrarAhorro(id){
 }
 
 /* ---------- presupuestos: topes por categoría (cuentas aparte de la pantalla, para poder comprobarlas) ----------
-   Solo cuenta el gasto Personal, sin reembolsos de LaLiga y sin fechas futuras. Los importes van en céntimos enteros:
+   Solo cuenta el gasto Personal, sin reembolsos del ámbito de empresa y sin fechas futuras. Los importes van en céntimos enteros:
    así ningún umbral depende de decimales ni de medios céntimos (la mitad de un tope impar se compara multiplicando por 200). */
 const TOPE_MAX=1000000, TOPES_MAX=40, UMB_BASE=[80,100], UMB_TEMPRANO=[50,80,100];
 const cent=n=>Math.round(Number(n)*100);
@@ -1327,7 +1352,7 @@ function abrirTope(pre){
   for(const t of T) if(!lista.some(c=>keyT(c)===t.key)) lista.push(t.categoria);   // tope de una categoría que ya no existe: se puede quitar
   const ini=(pre&&lista.find(c=>keyT(c)===keyT(pre)))||lista.find(c=>!por.has(keyT(c)))||lista[0];
   let umb=new Set(), quin=false;
-  openSheet(`<h2>Tope de presupuesto</h2><p>Un tope mensual para una categoría de gasto Personal. Te aviso al guardar un gasto que cruce un umbral. No cuenta Sporture, LaLiga ni los reembolsos.</p>
+  openSheet(`<h2>Tope de presupuesto</h2><p>Un tope mensual para una categoría de gasto Personal. Te aviso al guardar un gasto que cruce un umbral. No cuenta ${esc(noCuentan())} ni los reembolsos.</p>
   <label for="prc">Categoría</label><select id="prc">${lista.map(c=>`<option value="${esc(c)}"${c===ini?' selected':''}>${esc(c)}${por.has(keyT(c))?' · con tope':''}</option>`).join('')}</select>
   <label for="prm">Tope mensual (€)</label><input id="prm" inputmode="decimal" autocomplete="off" autocapitalize="off" placeholder="0">
   <div class="tgl"><button type="button" class="chip" id="prq">Vista por quincena</button><button type="button" class="chip" id="prt">Aviso temprano (50 %)</button></div>
@@ -1384,11 +1409,12 @@ function presSec(hoy){
     if(q) h+=`<span class="qb"><span class="pn"><span class="n">Quincena ${q.n}<small>${q.n===1?'1–15':'16–'+diasMes(sum.ym)}</small></span><span class="v${q.pasado?' neg':''}">${esc(eurN(q.gasto/100))} de ${esc(eurN(q.medio/100))}<small>${q.pct} %</small></span></span>${bar(q.pct,q.pasado)}<span class="ms${q.pasado?' neg':''}">${q.pasado?`Por encima de la quincena: ${esc(eurN(Math.round(q.gasto-q.medio)/100))} de más`:`Te quedan ${esc(eurN(Math.floor(q.medio-q.gasto)/100))} en esta quincena`}</span>${q.sobrante>0?`<span class="ms">De la primera te quedan ${esc(eurN(Math.floor(q.sobrante)/100))} (solo informativo: el límite real es el del mes)</span>`:''}</span>`;
     return ok?`<button type="button" class="pres pbtn" data-tope="${esc(p.categoria)}">${h}<span class="sr-only"> Toca para editar este tope</span></button>`:`<div class="pres">${h}</div>`;
   };
-  const body=`<p class="sub">${esc(ymLabel(sum.ym))} · gasto Personal${ok&&P.length?' · toca un tope para editarlo':''}</p>${P.length?P.map(fila).join('')+'<p class="note">No cuentan Sporture, LaLiga ni los reembolsos. Un gasto con fecha futura no cuenta hasta que llegue su día.</p>':emptyBlock('chart','Aún no hay topes',ok?'Pon un tope mensual a una categoría y te aviso al acercarte.':'Para crear topes hace falta sincronizar con el script actualizado.')}`;
+  const body=`<p class="sub">${esc(ymLabel(sum.ym))} · gasto Personal${ok&&P.length?' · toca un tope para editarlo':''}</p>${P.length?P.map(fila).join('')+'<p class="note">No cuentan ${esc(noCuentan())} ni los reembolsos. Un gasto con fecha futura no cuenta hasta que llegue su día.</p>':emptyBlock('chart','Aún no hay topes',ok?'Pon un tope mensual a una categoría y te aviso al acercarte.':'Para crear topes hace falta sincronizar con el script actualizado.')}`;
   return secHtml('pres','Presupuestos',resumen,body,ok?'<div class="sec-foot"><button class="primary" id="btnTope" type="button">Añadir o editar un tope</button></div>':'');
 }
 
 function renderSum(){
+  if(sum.scope===AMB_E&&!empresaVisible()) sum.scope='Personal';
   applyTheme();
   const v=$('#v-sum'), cur=todayStr().slice(0,7), hoy=todayStr();
   const fid=(document.activeElement&&v.contains(document.activeElement))?document.activeElement.id:'';   // el foco no se pierde si la pantalla se repinta (p. ej. al terminar de sincronizar)
@@ -1413,7 +1439,8 @@ function renderSum(){
     return `<g data-ym="${ym}" style="cursor:pointer" role="button" tabindex="0" aria-label="${MES[+ym.slice(5)-1]} ${ym.slice(0,4)}: ${eur0(series[i])}"${sel?' aria-current="true"':''}><rect x="${x-3}" y="0" width="${bw+6}" height="${H}" fill="transparent"/>${path?`<path d="${path}" fill="${sel?'var(--fill)':'var(--cbar)'}"/>`:''}${sel&&series[i]?`<text x="${i>=10?x+bw:x+bw/2}" y="${Math.max(11,y-5)}" text-anchor="${i>=10?'end':'middle'}" font-size="14" font-weight="700" fill="var(--cink)">${eur0(series[i])}</text>`:''}<text x="${x+bw/2}" y="${H-3}" text-anchor="middle" font-size="12" fill="var(--cmuted)" font-weight="${sel?700:400}">${MESC[+ym.slice(5)-1][0].toUpperCase()}</text></g>`}).join('');
   const mesTxt=`${MES[+sum.ym.slice(5)-1]} de ${sum.ym.slice(0,4)}`, mesesConDatos=series.filter(x=>x>0).length;
   const perTxt=enMes?ymLabel(sum.ym):'Últimos 12 meses hasta '+ymLabel(sum.ym);
-  const emptyCat=emptyBlock('chart',`Sin gastos${sum.scope!=='Todo'?' en '+sum.scope:''} ${enMes?'en '+mesTxt:'en los últimos 12 meses'}`,'Prueba con otro mes o registra uno nuevo.',{act:'reg',amb:sum.scope!=='Todo'?sum.scope:'',label:sum.scope!=='Todo'?'Registrar en '+sum.scope:'Registrar un gasto'});
+  const regAmb=sum.scope!=='Todo'&&(sum.scope!==AMB_E||emp.on);   // el ámbito de empresa solo se ofrece para registrar con el interruptor encendido
+  const emptyCat=emptyBlock('chart',`Sin gastos${sum.scope!=='Todo'?' en '+etiqueta(sum.scope):''} ${enMes?'en '+mesTxt:'en los últimos 12 meses'}`,'Prueba con otro mes o registra uno nuevo.',{act:'reg',amb:regAmb?sum.scope:'',label:regAmb?'Registrar en '+etiqueta(sum.scope):'Registrar un gasto'});
   const emptyP=emptyBlock('people','Aún no hay gastos con otras personas','Al registrar un gasto, elige con quién fue y verás aquí el ranking.');
   // deuda (solo Personal)
   const D=deudaCalc(db.deuda), dEsc=deudaOk(), MG=sum.scope==='Todo'?margenCalc(db.movimientos,ahorros(),hoy,db.deuda):null;
@@ -1451,7 +1478,7 @@ function renderSum(){
     dEsc?`<div class="sec-foot"><button class="primary" id="btnPago" type="button">Registrar pago</button>${recibidoOk()?'<button class="secondary" id="btnAyuda" type="button">Registrar ayuda recibida</button>':''}</div>`:''):'';
 
   v.innerHTML=`
-  <div class="seg" id="scopeSeg" role="group" aria-label="Ámbito">${['Personal','Sporture','LaLiga','Todo'].map(s=>`<button data-v="${s}" class="${s===sum.scope?'on':''}" aria-pressed="${s===sum.scope}">${s}</button>`).join('')}</div>
+  <div class="seg" id="scopeSeg" role="group" aria-label="Ámbito">${['Personal','Sporture',...(empresaVisible()?[AMB_E]:[]),'Todo'].map(s=>ambBtn(s,s===sum.scope)).join('')}</div>
   <div class="monthnav"><button id="pm" aria-label="Mes anterior">‹</button><strong>${enMes?ymLabel(sum.ym):esc(ymShort(months[0]))+' – '+esc(ymShort(sum.ym))}</strong><button id="nm" aria-label="Mes siguiente" ${sum.ym>=cur?'disabled':''}>›</button></div>
   <div class="seg perseg" id="perSeg" role="group" aria-label="Periodo">${[['mes','Mes'],['12','12 meses']].map(([k,l])=>`<button data-v="${k}" class="${k===sum.period?'on':''}" aria-pressed="${k===sum.period}">${l}</button>`).join('')}</div>
   <div class="card hero"><p class="kl">${enMes?'Gasto de '+mesTxt:'Gasto de los últimos 12 meses'}</p><div class="big">${eur0(gasto)}</div>${delta}
@@ -1492,16 +1519,16 @@ function renderHis(){
   if(!list.length) html+=`<div class="card">${!cfg||sinCargar()?emptyConn():emptyBlock('list','Aún no hay movimientos','Cuando registres un gasto o un ingreso, aparecerá aquí.',{act:'reg',label:'Registrar un gasto'})}</div>`;
   for(const m of list){
     if(m.fecha!==last){last=m.fecha; const [y,mo,d]=m.fecha.split('-'); html+=`${abierto?'</div>':''}<div class="day">${m.fecha===todayStr()?'Hoy':esc(`${+d} de ${MES[mo-1]} ${y}`)}</div><div class="grp">`; abierto=true}
-    html+=`<button class="mov" data-id="${esc(m.id)}"><span class="d">${esc(m.descripcion)}</span><span class="s">${esc(m.categoria)}${m.personas?' · '+esc(m.personas):''}${m.ambito!=='Personal'&&m.ambito!==m.categoria?' · '+esc(m.ambito):''}</span><span class="a ${m.tipo==='Ingreso'?'in':''}">${m.tipo==='Ingreso'?'+':''}${eur(m.monto)}</span>${m.reembolso?`<span class="t"><span class="tag tag-${({'Personal':'p','A reembolsar':'a','Reembolsado':'r'})[m.reembolso]||'p'}">${esc(m.reembolso)}</span></span>`:''}</button>`;
+    html+=`<button class="mov" data-id="${esc(m.id)}"><span class="d">${esc(etiqueta(m.descripcion))}</span><span class="s">${esc(etiqueta(m.categoria))}${m.personas?' · '+esc(m.personas):''}${m.ambito!=='Personal'&&m.ambito!==m.categoria?' · '+esc(etiqueta(m.ambito)):''}</span><span class="a ${m.tipo==='Ingreso'?'in':''}">${m.tipo==='Ingreso'?'+':''}${eur(m.monto)}</span>${m.reembolso?`<span class="t"><span class="tag tag-${({'Personal':'p','A reembolsar':'a','Reembolsado':'r'})[m.reembolso]||'p'}">${esc(m.reembolso)}</span></span>`:''}</button>`;
   }
   if(abierto) html+='</div>';
   v.innerHTML=html;
   $('#cfgBtn').onclick=openSettings;
   v.querySelectorAll('.mov').forEach(b=>b.onclick=()=>{
     const m=db.movimientos.find(x=>x.id===b.dataset.id); if(!m) return;
-    openSheet(`<h2>${esc(m.descripcion)}</h2><p>${eur(m.monto)} · ${esc(m.categoria)} · ${esc(m.ambito)}${m.personas?' · con '+esc(m.personas):''}<br>${esc(m.fecha)}${m.fecha_aprox==='Sí'?' (fecha aproximada)':''}${m.reembolso?'<br>Reembolso: '+esc(m.reembolso):''}</p><div class="btns"><button class="secondary" id="sNo">Cerrar</button><button class="secondary" id="sEdit">Editar</button><button class="primary danger" id="sDel">Eliminar</button></div>${m.reembolso==='A reembolsar'&&reembOk()?'<div class="btns"><button class="primary" id="sRe">Marcar como reembolsado</button></div>':''}`);
+    openSheet(`<h2>${esc(etiqueta(m.descripcion))}</h2><p>${eur(m.monto)} · ${esc(etiqueta(m.categoria))} · ${esc(etiqueta(m.ambito))}${m.personas?' · con '+esc(m.personas):''}<br>${esc(m.fecha)}${m.fecha_aprox==='Sí'?' (fecha aproximada)':''}${m.reembolso?'<br>Reembolso: '+esc(m.reembolso):''}</p><div class="btns"><button class="secondary" id="sNo">Cerrar</button><button class="secondary" id="sEdit">Editar</button><button class="primary danger" id="sDel">Eliminar</button></div>${m.reembolso==='A reembolsar'&&reembOk()?'<div class="btns"><button class="primary" id="sRe">Marcar como reembolsado</button></div>':''}`);
     $('#sNo').onclick=closeSheet; if($('#sRe')) $('#sRe').onclick=()=>{closeSheet(); marcarReembolsado(m)};
-    $('#sEdit').onclick=()=>{closeSheet(); Object.assign(st,{tipo:m.tipo,ambito:m.ambito,amount:String(m.monto).replace('.',','),desc:m.descripcion,cat:m.categoria,catAuto:false,people:new Set(String(m.personas||'').split(',').map(x=>x.trim()).filter(Boolean)),dismissed:new Set(),fecha:m.fecha,extraPeople:[],editId:m.id,reemb:m.reembolso||'',reembOrig:m.reembolso||''}); $('#desc').value=m.descripcion; tab('add'); renderAdd()}; $('#sDel').onclick=()=>{closeSheet();removeMov(m.id);toast('Movimiento eliminado')};
+    $('#sEdit').onclick=()=>{closeSheet(); Object.assign(st,{tipo:m.tipo,ambito:m.ambito,amount:String(m.monto).replace('.',','),desc:etiqueta(m.descripcion),cat:m.categoria,catAuto:false,people:new Set(String(m.personas||'').split(',').map(x=>x.trim()).filter(Boolean)),dismissed:new Set(),fecha:m.fecha,extraPeople:[],editId:m.id,reemb:m.reembolso||'',reembOrig:m.reembolso||''}); $('#desc').value=etiqueta(m.descripcion); tab('add'); renderAdd()}; $('#sDel').onclick=()=>{closeSheet();removeMov(m.id);toast('Movimiento eliminado')};
   });
 }
 
@@ -1513,11 +1540,18 @@ function openSettings(first){
   <label for="ck">Clave</label><input id="ck" type="password" autocapitalize="off" autocorrect="off" value="${esc(cfg?.key||'')}" placeholder="La misma que en el código">
   <div id="cerr" class="err" hidden></div>
   <div class="btns"><button class="secondary" id="sNo">${first===true?'Más tarde':'Cerrar'}</button><button class="primary" id="sOk">Conectar</button></div>
-  ${first===true?'':`<h3 class="gt">Tus datos</h3><div class="gbox">${ahorroRowHtml()}${presRowHtml()}${bkRowHtml()}</div>
+  ${first===true?'':`<h3 class="gt">Tus datos</h3><div class="gbox">${ahorroRowHtml()}${presRowHtml()}${bkRowHtml()}${empRowHtml()}</div>
   <h3 class="gt">Zona de riesgo</h3><div class="risk-box"><p>Borra la copia de este móvil y lo que aún no se haya enviado. Tu hoja de Google no se toca.</p><button class="secondary risk" id="sReset">Borrar datos de este móvil</button></div>`}`);
   if($('#sNo')) $('#sNo').onclick=closeSheet;
   if($('#sAh')) $('#sAh').onclick=abrirAhorro;
   if($('#sPr')) $('#sPr').onclick=()=>abrirTope();
+  if($('#empOn')) $('#empOn').onclick=()=>{emp={...emp,on:!emp.on}; LS.set('emp',emp); const b=$('#empOn'); b.classList.toggle('on',emp.on); b.setAttribute('aria-checked',emp.on); b.textContent=emp.on?'Activado':'Desactivado'; empCambio(); say(emp.on?'Ámbito de empresa activado':'Ámbito de empresa desactivado')};
+  if($('#empN')){
+    const guarda=()=>{const i=$('#empN'), v=limpiaNombre(i.value), er=$('#empErr');
+      if(!nombreEmpOk(v)){er.textContent=v?'Ese nombre ya lo usa otro ámbito. Elige otro.':`Escribe un nombre (de 1 a ${EMP_MAX} letras).`; er.hidden=false; return}
+      er.hidden=true; i.value=v; if(v!==emp.n){emp={...emp,n:v}; LS.set('emp',emp); empCambio()}};
+    $('#empN').onchange=guarda; $('#empN').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault(); guarda(); $('#empN').blur()}};
+  }
   if($('#sBk')) $('#sBk').onclick=()=>{LS.set('bk',todayStr()); LS.set('bksnz',null); $('#bkLine').textContent='Última copia del Sheet: '+fechaLarga(todayStr()); $('#sBk').disabled=true; $('#sBk').textContent='Hecha hoy'; renderCopia(); say('Copia anotada: hoy')};
   if($('#sReset')) $('#sReset').onclick=()=>{if(confirm('Se borra la copia local y los movimientos sin sincronizar. ¿Seguir?')){localStorage.clear();location.reload()}};
   $('#sOk').onclick=async()=>{
