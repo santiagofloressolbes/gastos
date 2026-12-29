@@ -31,6 +31,7 @@
   --tab-bg:#FFFFFF; --tab-ink:#5F6B67; --tab-on:#1F2328; --tab-ico:#8A5A2B; --tab-line:#DCE1DD;
   --bad:#B3361A; --cbad:#B3361A; --dbg:#A8321A; --good:#2F7A4F;
   --fill:#1F2328; --bar2:#E6E9E6; --cbar:#86918C;
+  --sheen:rgba(255,255,255,.55); --glow:rgba(138,90,43,.07);   /* fondo (v22): brillo arriba y luz ambiental con el acento; solo detrás de todo */
   --toast-bg:#1F2328; --toast-fg:#FFFFFF;
   --dis-bg:#E1E5E0; --dis-fg:#454F4B; --dis-line:#BFC7C1;
   --seg-on:#FFFFFF; --seg-on-fg:#1F2328;
@@ -42,6 +43,7 @@
   --tab-bg:#1F2B4A; --tab-ink:#D8D8D8; --tab-on:#CDB470; --tab-ico:#CDB470; --tab-line:#34437A;
   --bad:#FF9C8A; --cbad:#B3361A; --dbg:#A8321A; --good:#6FD39C;
   --fill:#283764; --bar2:#E3E7F0; --cbar:#7C88AD;
+  --sheen:rgba(255,255,255,.04); --glow:rgba(205,180,112,.13);
   --toast-bg:#FFFFFF; --toast-fg:#283764;
   --dis-bg:#44527F; --dis-fg:#F2F4FA; --dis-line:#6A77A3;
   --seg-on:#44527F; --seg-on-fg:#FFFFFF;
@@ -54,6 +56,7 @@
   --tab-bg:#232C34; --tab-ink:#D0D8DE; --tab-on:#9CC7C9; --tab-ico:#9CC7C9; --tab-line:#3A4753;
   --bad:#FF9C8A; --cbad:#B3361A; --dbg:#A8321A; --good:#6FD39C;
   --fill:#2F3A44; --bar2:#E3E8EC; --cbar:#7F8C97;
+  --sheen:rgba(255,255,255,.04); --glow:rgba(134,179,181,.13);
   --toast-bg:#FFFFFF; --toast-fg:#26303A;
   --dis-bg:#46535F; --dis-fg:#F0F3F5; --dis-line:#6B7A87;
   --seg-on:#4A5865; --seg-on-fg:#FFFFFF;
@@ -84,7 +87,11 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 html{font-size:calc(var(--fs,1) * 16px)}
-body{background:var(--bg);color:var(--ink);font:400 var(--t-md)/var(--l-md) var(--sans);overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+body{background:transparent;color:var(--ink);font:400 var(--t-md)/var(--l-md) var(--sans);overscroll-behavior:none;-webkit-text-size-adjust:100%}
+/* fondo a pantalla completa (v22): una capa fija detrás de todo (no se mueve con el scroll ni con el teclado); el color base sigue siendo --bg */
+body::before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 55% at 50% -8%,var(--glow),transparent 70%),radial-gradient(90% 40% at 100% 108%,var(--glow),transparent 70%),linear-gradient(180deg,var(--sheen),transparent 45%)}
 button,input,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;padding:0}
 /* sensación de app: sin rebote en los bordes ni menú de copiar al mantener pulsado un botón; los campos y los textos de las hojas siguen normales */
@@ -165,7 +172,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .pad button{min-height:2.75rem;border-radius:var(--r-l);background:var(--card);color:var(--cink);font:600 var(--t-xl)/var(--l-xl) var(--sans);box-shadow:0 1px 0 var(--line)}
 .pad button:active{filter:brightness(.92)}
 /* botón Guardar fijo, encima de la barra */
-#dock{flex:none;position:relative;padding:var(--s2) var(--gutter) var(--s1);background:var(--bg)}
+#dock{flex:none;position:relative;padding:var(--s2) var(--gutter) var(--s1)}
 .primary{width:100%;min-height:3.5rem;border-radius:var(--r-l);background:var(--act-bg);color:var(--act-fg);font-weight:700;font-size:var(--t-md)}
 .primary:disabled{background:var(--dis-bg);color:var(--dis-fg);box-shadow:inset 0 0 0 1.5px var(--dis-line);cursor:not-allowed}
 #app.typing .pad,#app.typing .tabs,#app.typing #peopleBox,#app.typing #reembBox,#app.typing #ambSeg,#app.typing #bk{display:none}
