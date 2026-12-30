@@ -494,12 +494,10 @@ const noCuentan=()=>'Sporture'+(empresaVisible()?', '+emp.n:'');
 const ambBtn=(a,sel,extra='')=>`<button data-v="${esc(a)}" class="${a===AMB_E?'amb-e ':''}${sel?'on':''}" aria-pressed="${sel}"${a===AMB_E?` title="${esc(emp.n)}"`:''}>${esc(etiqueta(a))}</button>`;
 const empRowHtml=()=>`<div class="bkrow"><span id="empLine">Mostrar ámbito de empresa</span><button class="chip${emp.on?' on':''}" id="empOn" type="button" role="switch" aria-checked="${emp.on}">${emp.on?'Activado':'Desactivado'}</button></div>
 <div class="emprow"><label for="empN">Nombre visible (máximo ${EMP_MAX} letras)</label><input id="empN" maxlength="${EMP_MAX}" autocomplete="off" autocapitalize="sentences" value="${esc(emp.n)}"><div id="empErr" class="err" hidden></div></div>`;
-/* vidrio (v23): interruptor «Vidrio» en Ajustes (clave local vid = {on:true}); con «No», o si el sistema pide menos transparencia, todo queda como en v22 */
-const normVid=x=>({on:!(x&&typeof x==='object'&&x.on===false)});
-let vid=normVid(LS.get('vid',null));
+/* vidrio (v23, siempre activo desde v24): solo se apaga si el sistema pide menos transparencia (prefers-reduced-transparency) */
+try{ localStorage.removeItem('vid') }catch{}   // el interruptor de la v23 ya no existe: se limpia su clave
 const sinTransp=()=>{try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-transparency: reduce)').matches)}catch{return false}};
-const vidOn=()=>vid.on&&!sinTransp();
-const vidRowHtml=()=>`<div class="bkrow"><span id="vidLine">Vidrio (fondos translúcidos)</span><button class="chip${vid.on?' on':''}" id="vidOn" type="button" role="switch" aria-checked="${vid.on}" aria-label="Vidrio">${vid.on?'Sí':'No'}</button></div>`;
+const vidOn=()=>!sinTransp();
 const GL_SUP=[['#sheet',()=>$('#scrim').classList.contains('on')],['#toast',()=>$('#toast').classList.contains('on')],['#upd',()=>!$('#upd').hidden],['#bk',()=>!$('#bk').hidden],['.tabs',()=>true],['#sync',()=>true]];   // por orden de prioridad
 function glassSync(){   // como mucho 3 superficies de vidrio a la vez
   let n=0; const on=vidOn();
@@ -1451,7 +1449,7 @@ function presSec(hoy){
     if(q) h+=`<span class="qb"><span class="pn"><span class="n">Quincena ${q.n}<small>${q.n===1?'1–15':'16–'+diasMes(sum.ym)}</small></span><span class="v${q.pasado?' neg':''}">${esc(eurN(q.gasto/100))} de ${esc(eurN(q.medio/100))}<small>${q.pct} %</small></span></span>${bar(q.pct,q.pasado)}<span class="ms${q.pasado?' neg':''}">${q.pasado?`Por encima de la quincena: ${esc(eurN(Math.round(q.gasto-q.medio)/100))} de más`:`Te quedan ${esc(eurN(Math.floor(q.medio-q.gasto)/100))} en esta quincena`}</span>${q.sobrante>0?`<span class="ms">De la primera te quedan ${esc(eurN(Math.floor(q.sobrante)/100))} (solo informativo: el límite real es el del mes)</span>`:''}</span>`;
     return ok?`<button type="button" class="pres pbtn" data-tope="${esc(p.categoria)}">${h}<span class="sr-only"> Toca para editar este tope</span></button>`:`<div class="pres">${h}</div>`;
   };
-  const body=`<p class="sub">${esc(ymLabel(sum.ym))} · gasto Personal${ok&&P.length?' · toca un tope para editarlo':''}</p>${P.length?P.map(fila).join('')+'<p class="note">No cuentan ${esc(noCuentan())} ni los reembolsos. Un gasto con fecha futura no cuenta hasta que llegue su día.</p>':emptyBlock('chart','Aún no hay topes',ok?'Pon un tope mensual a una categoría y te aviso al acercarte.':'Para crear topes hace falta sincronizar con el script actualizado.')}`;
+  const body=`<p class="sub">${esc(ymLabel(sum.ym))} · gasto Personal${ok&&P.length?' · toca un tope para editarlo':''}</p>${P.length?P.map(fila).join('')+`<p class="note">No cuentan ${esc(noCuentan())} ni los reembolsos. Un gasto con fecha futura no cuenta hasta que llegue su día.</p>`:emptyBlock('chart','Aún no hay topes',ok?'Pon un tope mensual a una categoría y te aviso al acercarte.':'Para crear topes hace falta sincronizar con el script actualizado.')}`;
   return secHtml('pres','Presupuestos',resumen,body,ok?'<div class="sec-foot"><button class="primary" id="btnTope" type="button">Añadir o editar un tope</button></div>':'');
 }
 
@@ -1498,7 +1496,9 @@ function renderSum(){
   const kpis=[];
   if(sum.scope==='Personal'&&catRows[0]) kpis.push(kp('Categoría principal',catRows[0][0],`${pct(catRows[0][1])} % del gasto`));
   if(pend.length) kpis.push(kp('Pendiente de reembolso',Number.isInteger(pendT)?eur0(pendT):eur(pendT),`${pend.length} gasto${pend.length>1?'s':''} · todos los meses`));
-  if(ingresos>0){ kpis.push(kp('Ingresos',eur0(ingresos))); kpis.push(kp('Balance',eur0(balance),'ingresos − gasto',balance<0?'neg':'')) }
+  if(ingresos>0){   // el Balance que se ve es la resta de las dos cifras que se ven (cada una redondeada al euro); el exacto sigue en R.balance y en Copiar resumen
+    const rd=n=>Math.sign(n)*Math.round(Math.abs(n)), balVisto=rd(ingresos)-rd(gasto);
+    kpis.push(kp('Ingresos',eur0(ingresos))); kpis.push(kp('Balance',eur0(balVisto),'ingresos − gasto',balVisto<0?'neg':'')) }
 
   const secCat=secHtml('cat','En qué se va',catRows.length?`Mayor: ${catRows[0][0]} · ${pct(catRows[0][1])} %`:'Sin gastos en este periodo',
     `<p class="sub">${esc(perTxt)}${catRows.length?' · toca una categoría para ver sus gastos':''}</p>${catRows.length?catRows.map(([c,t],i)=>`<button class="row" data-cat="${esc(c)}" aria-expanded="false" aria-controls="dt-${i}"><span class="n">${esc(c)}</span><span class="v">${eur0(t)}<small>${pct(t)} %</small></span><span class="bar"><i style="width:${Math.max(2,t/maxC*100)}%"></i></span></button><div class="detail" id="dt-${i}" data-for="${esc(c)}" hidden></div>`).join(''):emptyCat}`);
@@ -1582,13 +1582,12 @@ function openSettings(first){
   <label for="ck">Clave</label><input id="ck" type="password" autocapitalize="off" autocorrect="off" value="${esc(cfg?.key||'')}" placeholder="La misma que en el código">
   <div id="cerr" class="err" hidden></div>
   <div class="btns"><button class="secondary" id="sNo">${first===true?'Más tarde':'Cerrar'}</button><button class="primary" id="sOk">Conectar</button></div>
-  ${first===true?'':`<h3 class="gt">Tus datos</h3><div class="gbox">${ahorroRowHtml()}${presRowHtml()}${bkRowHtml()}${empRowHtml()}${vidRowHtml()}</div>
+  ${first===true?'':`<h3 class="gt">Tus datos</h3><div class="gbox">${ahorroRowHtml()}${presRowHtml()}${bkRowHtml()}${empRowHtml()}</div>
   <h3 class="gt">Zona de riesgo</h3><div class="risk-box"><p>Borra la copia de este móvil y lo que aún no se haya enviado. Tu hoja de Google no se toca.</p><button class="secondary risk" id="sReset">Borrar datos de este móvil</button></div>`}`);
   if($('#sNo')) $('#sNo').onclick=closeSheet;
   if($('#sAh')) $('#sAh').onclick=abrirAhorro;
   if($('#sPr')) $('#sPr').onclick=()=>abrirTope();
   if($('#empOn')) $('#empOn').onclick=()=>{emp={...emp,on:!emp.on}; LS.set('emp',emp); const b=$('#empOn'); b.classList.toggle('on',emp.on); b.setAttribute('aria-checked',emp.on); b.textContent=emp.on?'Activado':'Desactivado'; empCambio(); say(emp.on?'Ámbito de empresa activado':'Ámbito de empresa desactivado')};
-  if($('#vidOn')) $('#vidOn').onclick=()=>{vid={on:!vid.on}; LS.set('vid',vid); const b=$('#vidOn'); b.classList.toggle('on',vid.on); b.setAttribute('aria-checked',vid.on); b.textContent=vid.on?'Sí':'No'; glassSync(); say('Vidrio '+(vid.on?'activado':'desactivado'))};
   if($('#empN')){
     const guarda=()=>{const i=$('#empN'), v=limpiaNombre(i.value), er=$('#empErr');
       if(!nombreEmpOk(v)){er.textContent=v?'Ese nombre ya lo usa otro ámbito. Elige otro.':`Escribe un nombre (de 1 a ${EMP_MAX} letras).`; er.hidden=false; return}
